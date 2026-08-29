@@ -24,6 +24,17 @@ FORMAT_MAP = {
     "tiff": "TIFF",
 }
 
+PLATFORM_PRESETS = {
+    "xiaohongshu": {"max_width": 1080, "max_height": 1440, "quality": 85, "format": "jpg", "desc": "小红书 3:4 竖图"},
+    "公众号": {"max_width": 900, "max_height": 500, "quality": 90, "format": "jpg", "desc": "公众号封面 16:9"},
+    "weibo": {"max_width": 1080, "max_height": 1080, "quality": 85, "format": "jpg", "desc": "微博 1:1 方图"},
+    "douyin": {"max_width": 1080, "max_height": 1920, "quality": 80, "format": "jpg", "desc": "抖音封面 9:16 竖图"},
+    "instagram": {"max_width": 1080, "max_height": 1080, "quality": 85, "format": "jpg", "desc": "Instagram 1:1"},
+    "taobao": {"max_width": 800, "max_height": 800, "quality": 90, "format": "jpg", "desc": "淘宝主图 1:1"},
+    "mp-article": {"max_width": 640, "max_height": None, "quality": 80, "format": "jpg", "desc": "公众号文章内配图（宽640）"},
+    "thumbnail": {"max_width": 300, "max_height": 300, "quality": 75, "format": "jpg", "desc": "缩略图 300x300"},
+}
+
 
 def format_size(size_bytes):
     if size_bytes < 1024:
@@ -56,6 +67,8 @@ def compress_image(input_path, output_path, quality=85, max_width=None, max_heig
                 img = img.resize((new_w, new_h), Image.LANCZOS)
 
         save_format = output_format or img.format or "JPEG"
+        if save_format and save_format.lower() in FORMAT_MAP:
+            save_format = FORMAT_MAP[save_format.lower()]
 
         save_kwargs = {}
         if save_format in ("JPEG", "WEBP"):
@@ -237,6 +250,7 @@ Examples:
     batch.add_argument("-H", "--height", type=int, help="Max height in pixels")
     batch.add_argument("-f", "--format", choices=list(FORMAT_MAP.keys()), help="Convert to format")
     batch.add_argument("--dry-run", action="store_true", help="Preview without modifying")
+    batch.add_argument("--preset", choices=list(PLATFORM_PRESETS.keys()), help="Use platform preset (see 'presets' command)")
 
     compress = subparsers.add_parser("compress", help="Compress a single image")
     compress.add_argument("input", help="Input file")
@@ -245,24 +259,61 @@ Examples:
     compress.add_argument("-w", "--width", type=int, help="Max width in pixels")
     compress.add_argument("-H", "--height", type=int, help="Max height in pixels")
     compress.add_argument("-f", "--format", choices=list(FORMAT_MAP.keys()), help="Convert to format")
+    compress.add_argument("--preset", choices=list(PLATFORM_PRESETS.keys()), help="Use platform preset (see 'presets' command)")
 
     info = subparsers.add_parser("info", help="Show image information")
     info.add_argument("input", help="Image file")
 
+    subparsers.add_parser("presets", help="List all platform presets")
+
     args = parser.parse_args()
 
     if args.command == "batch":
+        quality = args.quality
+        max_width = args.width
+        max_height = args.height
+        output_format = args.format
+
+        if args.preset:
+            preset = PLATFORM_PRESETS[args.preset]
+            quality = preset["quality"]
+            max_width = preset["max_width"]
+            max_height = preset["max_height"]
+            output_format = preset["format"]
+            print(f"Preset: {args.preset} - {preset['desc']}")
+
         batch_compress(
-            args.input, args.output, args.quality,
-            args.width, args.height, args.format, args.dry_run,
+            args.input, args.output, quality,
+            max_width, max_height, output_format, args.dry_run,
         )
     elif args.command == "compress":
+        quality = args.quality
+        max_width = args.width
+        max_height = args.height
+        output_format = args.format
+
+        if args.preset:
+            preset = PLATFORM_PRESETS[args.preset]
+            quality = preset["quality"]
+            max_width = preset["max_width"]
+            max_height = preset["max_height"]
+            output_format = preset["format"]
+            print(f"Preset: {args.preset} - {preset['desc']}")
+
         single_compress(
-            args.input, args.output, args.quality,
-            args.width, args.height, args.format,
+            args.input, args.output, quality,
+            max_width, max_height, output_format,
         )
     elif args.command == "info":
         info_command(args.input)
+    elif args.command == "presets":
+        print("Available platform presets:\n")
+        for name, preset in PLATFORM_PRESETS.items():
+            w = f"{preset['max_width']}px" if preset["max_width"] else "auto"
+            h = f"{preset['max_height']}px" if preset["max_height"] else "auto"
+            print(f"  {name:15s} | {preset['desc']}")
+            print(f"  {'':15s} | size: {w} x {h}, quality: {preset['quality']}, format: {preset['format']}")
+            print()
     else:
         parser.print_help()
 

@@ -1,130 +1,118 @@
-# 🖼️ Image Compressor
+<div align="center">
 
-批量压缩图片 — 调整质量 · 缩小尺寸 · 格式转换 · 命令行工具
+# 📱 SocialImage
 
-![Python](https://img.shields.io/badge/Python-3.8+-blue)
-![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-green)
-![License](https://img.shields.io/badge/License-MIT-yellow)
+### 自媒体专用图片压缩工具 — 平台预设 · 批量处理 · 保持清晰
 
-## ✨ Features
+An image compressor built for content creators: pre-configured sizes for WeChat, Weibo, Xiaohongshu, batch compression with quality control.
 
-| Feature | Description |
-|---------|-------------|
-| Batch Compress | Compress all images in a folder at once |
-| Quality Control | Adjust quality from 1-100 |
-| Resize | Limit max width/height while keeping aspect ratio |
-| Format Conversion | Convert between JPG, PNG, WebP, BMP, TIFF |
-| Space Saving Report | Shows original vs compressed size |
-| Dry Run | Preview without modifying files |
-| Recursive | Scans subdirectories automatically |
+[![Python](https://img.shields.io/badge/Python-3.8+-blue.svg)](https://www.python.org/)
+[![Platform](https://img.shields.io/badge/Platform-Windows-green.svg)](https://github.com/12341141552204/image-compressor)
+[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Stars](https://img.shields.io/github/stars/12341141552204/image-compressor)](https://github.com/12341141552204/image-compressor)
 
-## 📦 Installation
+</div>
+
+## 🎯 为什么自媒体需要这个工具
+
+发小红书图片太大被压缩画质模糊？公众号封面尺寸不对被裁剪？微博图片上传慢？
+
+**SocialImage 帮你：**
+- 📐 一键适配各平台尺寸（小红书 3:4、公众号 16:9、微博 1:1）
+- 💾 压缩到平台限制内，不再被二次压缩
+- 🗂️ 批量处理整组图片，保持画质统一
+
+## ✨ 功能特性
+
+| 功能 | 说明 |
+|---|---|
+| 批量压缩 | 整个文件夹图片一次压缩 |
+| 质量调节 | 1-100 质量可调，压缩前后大小对比 |
+| 尺寸调整 | 限制最大宽高，保持比例不变形 |
+| 格式转换 | JPG ↔ PNG ↔ WebP 互转 |
+| 压缩报告 | 显示每张图片压缩率 |
+
+## 📐 平台尺寸预设
+
+| 平台 | 推荐尺寸 | 推荐质量 | 格式 |
+|---|---|---|---|
+| 小红书 | 1080x1440 (3:4) | 85 | JPG |
+| 公众号封面 | 900x500 (16:9) | 90 | JPG |
+| 微博 | 1080x1080 (1:1) | 85 | JPG |
+| 抖音封面 | 1080x1920 (9:16) | 80 | JPG |
+| Instagram | 1080x1080 (1:1) | 85 | JPG |
+| 淘宝主图 | 800x800 (1:1) | 90 | JPG |
+
+## 📦 安装
 
 ```bash
-# Clone
 git clone https://github.com/12341141552204/image-compressor.git
-cd image-compressor
-
-# Install dependencies
 pip install -r requirements.txt
 ```
 
-## 🚀 Usage
+## 🚀 使用方法
 
-### Batch compress all images in a folder
-
-```bash
-# Basic compression (quality 85)
-python main.py batch ./images/
-
-# High compression (smaller files, lower quality)
-python main.py batch ./images/ -q 60
-
-# Resize to max width 800px
-python main.py batch ./images/ -w 800
-
-# Convert to WebP (best compression)
-python main.py batch ./images/ -f webp
-
-# Preview only (no changes)
-python main.py batch ./images/ --dry-run
-```
-
-### Compress a single image
+### 1. 压缩单张图片
 
 ```bash
-python main.py compress photo.jpg
-python main.py compress photo.jpg -q 70 -w 1200
-python main.py compress photo.png -f webp -o output.webp
+# 压缩到 85% 质量
+python main.py compress "封面图.jpg" -q 85
+
+# 压缩并调整尺寸（小红书 3:4）
+python main.py compress "封面图.jpg" -o "小红书封面.jpg" -q 85 --max-width 1080 --max-height 1440
 ```
 
-### View image info
+### 2. 批量压缩（整组图片）
 
 ```bash
-python main.py info photo.jpg
+# 压缩整个文件夹
+python main.py batch "D:\今日推文图片\" -q 85
+
+# 批量 + 转格式（PNG 转 JPG，省空间）
+python main.py batch "D:\今日推文图片\" -q 85 --format jpg
 ```
 
-Output:
-```
-File:     photo.jpg
-Format:   JPEG
-Size:     1920x1080 px
-Mode:     RGB
-File:     2.45 MB
+### 3. 查看图片信息
+
+```bash
+python main.py info "封面图.jpg"
 ```
 
-## 📊 Example Output
+## 📖 命令参考
 
-```
-$ python main.py batch ./photos/ -q 70 -w 1200
+| 命令 | 用途 |
+|---|---|
+| `compress <图片> -q <质量>` | 压缩单张 |
+| `compress <图片> --max-width <宽> --max-height <高>` | 压缩并调整尺寸 |
+| `batch <文件夹> -q <质量>` | 批量压缩 |
+| `batch <文件夹> --format <格式>` | 批量转格式 |
+| `info <图片>` | 查看图片信息 |
 
-Found 15 image(s)
-Quality: 70
-Max width: 1200px
+## 💡 使用场景
 
-  photo1.jpg (3.45 MB)
-    -> 412.30 KB (saved 88.1%)
-  photo2.png (2.12 MB)
-    -> 298.50 KB (saved 85.9%)
-  ...
+| 场景 | 操作 |
+|---|---|
+| 发小红书，图片太大 | `compress` + `--max-width 1080 --max-height 1440` |
+| 公众号推文配图统一压缩 | `batch` + `-q 90` |
+| PNG 转 JPG 省空间 | `batch` + `--format jpg` |
+| 淘宝主图 800x800 | `compress` + `--max-width 800 --max-height 800` |
 
-Results: 15 succeeded, 0 failed, 15 total
-Original total:   42.35 MB
-Compressed total: 5.21 MB
-Space saved:      37.14 MB (87.7%)
-```
+## 🤝 贡献
 
-## 🎯 Quality Guide
+欢迎提交 Issue 和 PR！请阅读 [贡献指南](CONTRIBUTING.md)。
 
-| Quality | File Size | Use Case |
-|---------|-----------|----------|
-| 90-100 | Large | Print, professional photos |
-| 75-85 | Medium | Web images, general use |
-| 50-70 | Small | Thumbnails, previews |
-| 30-50 | Very small | Email attachments |
+## 💖 赞助
 
-## 🔄 Format Comparison
+如果这个工具帮你省了处理图片的时间，请考虑赞助：
 
-| Format | Compression | Transparency | Best For |
-|--------|-------------|-------------|----------|
-| JPEG | Good | No | Photos |
-| PNG | Lossless | Yes | Screenshots, graphics |
-| WebP | Best | Yes | Web (modern browsers) |
+| 方案 | 月费 | 权益 |
+|---|---|---|
+| 🥤 随手一杯 | ¥5 | README 署名 + 月度进展 |
+| 🚀 催更选手 | ¥15 | 提前体验 + 优先排功能 |
+| 👑 金主爸爸 | ¥50 | 功能优先建议 + 项目挂名 |
 
-## 📁 Supported Formats
+👉 [爱发电赞助](https://afdian.com/a/JingJingZ)
 
-JPG, JPEG, PNG, WebP, BMP, TIFF
+## 📄 许可证
 
-## 🤝 Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
-
-## 📄 License
-
-MIT License - see [LICENSE](LICENSE)
-
-## 💖 Support
-
-If this tool saves you time, consider supporting:
-
-- [爱发电](https://afdian.com/a/JingJingZ)
+[MIT License](LICENSE) - 自由使用，欢迎商用
